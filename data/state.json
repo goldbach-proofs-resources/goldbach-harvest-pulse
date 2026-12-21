@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "last_commit_sha": "d16c9de4748ea3e6655454271012894691b936ec",
+  "head_etag": "W/\"1e191b00755b6a760f502d982ae26c43f8bca0929cb37f868f49f68a75527d36\"",
+  "latest_seq": 78,
+  "total_events": 78,
+  "verified_imports_sha256": "4cf22c002457ca3aa7f7e8df2922e4be2408f0a85f39f35a4c8ee00f7fd2fa96",
+  "verified_imports_cdn_url": "https://static.goldbach.tech/assets/site/prod/verified-imports/v1/4cf22c002457ca3aa7f7e8df2922e4be2408f0a85f39f35a4c8ee00f7fd2fa96.json",
+  "last_sync_at": "2026-12-21T14:03:14Z",
+  "overview": {
+    "policy_version": "v3.2",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "ci_dispatch_mode": "v4",
+    "ci_v4_configured": true,
+    "verified_imports_sha256": "4ac191a6f2c65188d14a7350bd5fa024e67cfcce94697310d09198c3a3c948a4",
+    "tasks": {
+      "closed": 1198,
+      "refuted": 647,
+      "open": 3590,
+      "proved": 16430
+    },
+    "submissions": {
+      "superseded": 6530,
+      "error": 97,
+      "rejected": 5413,
+      "cancelled": 112,
+      "accepted": 12857
+    },
+    "jobs": {
+      "failed": 162,
+      "completed": 31683,
+      "cancelled": 635
+    },
+    "ci_queue": {
+      "v3_queued": 0,
+      "v3_running": 0,
+      "v4_ready": 0,
+      "v4_retry": 0,
+      "v4_dispatched": 0,
+      "v4_running": 0
+    },
+    "ci_v3_inflight": 0,
+    "ci_v4_inflight": 0,
+    "verified_imports_count": 88697,
+    "workers_online": 0,
+    "workers_total": 1
+  }
+}
