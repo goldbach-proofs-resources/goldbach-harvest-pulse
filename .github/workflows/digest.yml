@@ -1,0 +1,135 @@
+name: Daily & Weekly Harvest Digest
+
+on:
+  schedule:
+    - cron: "25 20 * * *"   # 04:25 Asia/Shanghai daily
+    - cron: "35 20 * * 0"   # 04:35 Asia/Shanghai Monday weekly
+  workflow_dispatch:
+    inputs:
+      period:
+        description: Digest period
+        type: choice
+        required: true
+        default: daily
+        options:
+          - daily
+          - weekly
+          - snapshot
+      date:
+        description: End date YYYY-MM-DD in Asia/Shanghai (empty = yesterday)
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: harvest-pulse-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SVG-to-PNG renderer & CJK font for posters
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin fonts-noto-cjk
+
+      - name: Resolve period and report date
+        id: cfg
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          IN_PERIOD: ${{ inputs.period }}
+          IN_DATE: ${{ inputs.date }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+
+          if os.environ["EVENT_NAME"] == "schedule":
+              period = "weekly" if os.environ.get("SCHEDULE") == "35 20 * * 0" else "daily"
+              report_date = (datetime.now(ZoneInfo("Asia/Shanghai")).date() - timedelta(days=1)).isoformat()
+          else:
+              period = os.environ.get("IN_PERIOD") or "daily"
+              report_date = os.environ.get("IN_DATE", "").strip()
+              if not report_date:
+                  report_date = (datetime.now(ZoneInfo("Asia/Shanghai")).date() - timedelta(days=1)).isoformat()
+          print(f"period={period}")
+          print(f"date={report_date}")
+          PY
+
+      - name: Sync latest archive events before rendering digest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 pulse.py sync --data-dir data --max-commits 100
+
+      - name: Generate digest, HTML report, alerts & poster
+        id: gen
+        run: |
+          python3 pulse.py digest \
+            --data-dir data \
+            --output reports \
+            --period "${{ steps.cfg.outputs.period }}" \
+            --date "${{ steps.cfg.outputs.date }}"
+          cat "reports/${{ steps.gen.outputs.slug }}.md" >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Commit data and reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/ reports/
+          if git diff --cached --quiet --exit-code; then
+            echo "No digest changes to commit"
+            exit 0
+          fi
+          git commit -m "chore(reports): publish ${{ steps.cfg.outputs.period }} harvest digest (${{ steps.cfg.outputs.date }})"
+          git push origin HEAD:main
+
+      - name: Upload digest artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: harvest-digest-${{ steps.cfg.outputs.period }}-${{ steps.cfg.outputs.date }}
+          path: reports/
+          retention-days: 14
+
+  deploy-pages:
+    needs: digest
+    if: ${{ !cancelled() && needs.digest.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: harvest-pulse-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build static site
+        run: python3 pulse.py build-site --data-dir data --reports reports --output _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

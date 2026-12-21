@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>__TITLE__</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f6f4ed;
+  --panel: #fffdf8;
+  --tint: #ecece1;
+  --command: #14241e;
+  --command-ink: #f4efdf;
+  --ink: #17231e;
+  --muted: #58625a;
+  --line: #dad9cc;
+  --accent: #204136;
+  --accent-dark: #15332a;
+  --ok: #2e614d;
+  --ok-soft: #e8f1ea;
+  --warn: #8c6b2d;
+  --warn-soft: #f7efd9;
+  --danger: #a73e24;
+  --danger-soft: #faeee4;
+  --radius: 10px;
+  --sans: 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111815;
+    --panel: #17211d;
+    --tint: #1f2b26;
+    --ink: #ebe7da;
+    --muted: #a0aa9f;
+    --line: #2d3b35;
+    --accent: #7ec4a5;
+    --accent-dark: #9ed6bc;
+    --ok: #7ec4a5;
+    --ok-soft: #1b3128;
+    --warn: #dfba69;
+    --warn-soft: #312817;
+    --danger: #f08a6d;
+    --danger-soft: #361d17;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.6 var(--sans);
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  background: var(--tint);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+header.hero {
+  background: var(--command);
+  color: var(--command-ink);
+  border-bottom: 4px solid #8c6b2d;
+  padding: 28px 20px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+.eyebrow { color: #c7b27c; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+h1 { margin: 6px 0 8px; font-size: 28px; line-height: 1.25; }
+.meta-line { font-size: 13px; color: #c8cfc8; font-family: var(--mono); display: flex; flex-wrap: wrap; gap: 12px; }
+main { padding: 24px 0 48px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.kpi.ok { border-top-color: var(--ok); }
+.kpi.warn { border-top-color: var(--warn); }
+.kpi.danger { border-top-color: var(--danger); }
+.kpi-label { font-size: 13px; color: var(--muted); }
+.kpi-val { font-size: 30px; font-weight: 800; font-family: var(--mono); margin: 2px 0; }
+.kpi-sub { font-size: 12px; color: var(--muted); }
+.banner {
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+}
+.banner.danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.banner.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+details.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+details.card > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 14px 18px;
+  font-weight: 700;
+  font-size: 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card-body { padding: 14px 18px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+.pill.ready { background: var(--ok-soft); color: var(--ok); }
+.pill.needs_shim { background: var(--warn-soft); color: var(--warn); }
+.pill.refuted { background: var(--danger-soft); color: var(--danger); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+.toolbar input, .toolbar select {
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: inherit;
+}
+.toolbar input { flex: 1 1 240px; }
+.cmd-box {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--tint);
+  padding: 8px 10px;
+  border-radius: 6px;
+  word-break: break-all;
+  margin-top: 6px;
+}
+.muted { color: var(--muted); }
+.stmt { font-size: 13px; color: var(--muted); margin-top: 4px; }
+footer { border-top: 1px solid var(--line); padding: 18px 0 36px; font-size: 13px; color: var(--muted); }
+@media print {
+  details.card { break-inside: avoid; }
+  .toolbar { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Goldbach Harvest Pulse · 第三方只读归档播报与收割导航</div>
+    <h1 id="page-title">__TITLE__</h1>
+    <div class="meta-line" id="page-meta">正在载入数据…</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpi-grid"></section>
+  <div id="alert-banner"></div>
+
+  <details class="card" open>
+    <summary><span>按外部来源分组（可收割清单与定向命令）</span><span class="muted" id="source-count"></span></summary>
+    <div class="card-body" id="source-table"></div>
+  </details>
+
+  <details class="card" open>
+    <summary><span>本期归档明细（支持按状态 / 研究桌 / 关键词筛选）</span><span class="muted" id="event-count"></span></summary>
+    <div class="card-body">
+      <div class="toolbar">
+        <input id="q-search" type="search" placeholder="搜索 task_id / 模块名 / 作者 / 来源 / 题面…">
+        <select id="q-status">
+          <option value="">全部状态</option>
+          <option value="ready">仅 READY（纯 Mathlib 直收）</option>
+          <option value="needs_shim">仅 GRH SHIM</option>
+          <option value="refuted">仅 REFUTED（反驳告警）</option>
+        </select>
+        <select id="q-desk"><option value="">全部研究桌</option></select>
+      </div>
+      <div id="events-table"></div>
+    </div>
+  </details>
+
+  <details class="card" open>
+    <summary><span>研究桌、贡献者与模型分布</span><span class="muted" id="desk-count"></span></summary>
+    <div class="card-body" id="breakdown-body"></div>
+  </details>
+</main>
+
+<footer class="wrap">
+  只读外挂项目：不改动 <code>goldbach-web</code> 或 <code>goldbach-ci</code>，所有收割仍由
+  <a href="https://github.com/OurGoldbachProofs/goldbach-harvest" target="_blank" rel="noopener">OurGoldbachProofs/goldbach-harvest</a>
+  回源校验 <code>goldbach-proofs</code> <code>main</code> 哈希与依赖闭包。
+</footer>
+
+<script id="report-data" type="application/json">__REPORT_JSON__</script>
+<script>
+(function () {
+  const data = JSON.parse(document.getElementById("report-data").textContent);
+  const rep = data.report || {};
+  const s = data.summary || {};
+  const ov = data.overview || {};
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  function safeUrl(u) {
+    return /^https?:\/\//i.test(String(u || "")) ? String(u) : "";
+  }
+
+  const periodMap = { daily: "每日归档收割小报", weekly: "每周归档收割战报", snapshot: "归档收割快报" };
+  document.getElementById("page-title").textContent =
+    "Goldbach " + (periodMap[rep.period] || "归档收割小报") + " · " + (rep.slug || "");
+
+  const metaParts = [
+    "窗口: " + esc(rep.date_start) + " ~ " + esc(rep.date_end) + " (" + esc(rep.timezone) + ")",
+    "游标: seq:" + esc(rep.latest_seq || 0),
+    "上游: " + esc((rep.upstream_commit || "unknown").slice(0, 12)),
+  ];
+  if (ov.tasks) {
+    metaParts.push("全站基线: 已证 " + Number(ov.tasks.proved || 0).toLocaleString() + " · 受信模块 " + Number(ov.verified_imports_count || 0).toLocaleString());
+  }
+  if (rep.demo) metaParts.push("MODE: OFFLINE DEMO");
+  document.getElementById("page-meta").innerHTML = metaParts.map(p => "<span>" + p + "</span>").join("");
+
+  const kpis = [
+    { cls: "", label: "新归档证明", val: s.proved_count || 0, sub: "task.proved" },
+    { cls: "ok", label: "纯 Mathlib 直收", val: s.ready_count || 0, sub: "无 GRH 依赖，可直接合入" },
+    { cls: "warn", label: "需 GRH 适配桥", val: s.needs_shim_count || 0, sub: "needs-shim（Draft PR）" },
+    { cls: s.refuted_count ? "danger" : "ok", label: "反驳告警", val: s.refuted_count || 0, sub: s.refuted_count ? "请立即复核关联仓" : "本期零反驳" },
+    { cls: "", label: "来源 / 贡献者 / 分值", val: (s.unique_source_groups || 0) + " / " + (s.unique_contributors || 0), sub: "累计分值 " + (s.total_points || 0) },
+  ];
+  document.getElementById("kpi-grid").innerHTML = kpis.map(k =>
+    '<div class="kpi ' + k.cls + '"><div class="kpi-label">' + esc(k.label) +
+    '</div><div class="kpi-val">' + esc(k.val) + '</div><div class="kpi-sub">' + esc(k.sub) + '</div></div>'
+  ).join("");
+
+  const alertBox = document.getElementById("alert-banner");
+  if ((data.alerts || []).length > 0) {
+    const items = data.alerts.map(a => {
+      const link = safeUrl(a.commit_url) ? ' · <a href="' + esc(a.commit_url) + '" target="_blank" rel="noopener">查看提交</a>' : "";
+      return "<li><code>" + esc(a.task_id) + "</code> (<code>" + esc(a.module) + "</code> · " + esc(a.source_group) + ")" + link + "</li>";
+    }).join("");
+    alertBox.innerHTML = '<div class="banner danger"><strong>⚠ 反驳告警（' + data.alerts.length + ' 条 task.refuted）</strong>：若外部仓库已收割或依赖下列引理，请立刻核对反驳并清理旧文件。<ul>' + items + '</ul></div>';
+  } else {
+    alertBox.innerHTML = '<div class="banner ok">✓ 本统计窗口内无 <code>task.refuted</code> 反驳告警。</div>';
+  }
+
+  const sources = data.by_source_group || [];
+  document.getElementById("source-count").textContent = sources.length + " 个分组";
+  if (sources.length) {
+    document.getElementById("source-table").innerHTML =
+      "<table><thead><tr><th>来源分组</th><th>总计</th><th>直收</th><th>GRH</th><th>反驳</th><th>定向收割命令</th></tr></thead><tbody>" +
+      sources.map(r =>
+        "<tr><td><code>" + esc(r.source_group) + "</code><div class='stmt'>" + esc((r.sample_source || "").slice(0, 90)) + "</div></td>" +
+        "<td><strong>" + esc(r.total) + "</strong></td><td>" + esc(r.ready) + "</td><td>" + esc(r.needs_shim) + "</td><td>" + esc(r.refuted) + "</td>" +
+        "<td><div class='cmd-box'>" + esc(r.harvest_cmd) + "</div></td></tr>"
+      ).join("") + "</tbody></table>";
+  } else {
+    document.getElementById("source-table").innerHTML = '<p class="muted">本期暂无归档记录。</p>';
+  }
+
+  const allEvents = data.events || [];
+  const deskSel = document.getElementById("q-desk");
+  (data.by_desk || []).forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d.desk;
+    opt.textContent = d.desk + " (" + d.total + ")";
+    deskSel.appendChild(opt);
+  });
+
+  function renderEvents() {
+    const q = (document.getElementById("q-search").value || "").trim().toLowerCase();
+    const st = document.getElementById("q-status").value;
+    const dk = deskSel.value;
+    const rows = allEvents.filter(ev => {
+      if (st && ev.harvest_status !== st) return false;
+      if (dk && ev.desk !== dk) return false;
+      if (q) {
+        const hay = [ev.task_id, ev.module, ev.author, ev.model, ev.source, ev.source_group, ev.desk, ev.plain_statement_zh].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    document.getElementById("event-count").textContent = rows.length + " / " + allEvents.length + " 条";
+    if (!rows.length) {
+      document.getElementById("events-table").innerHTML = '<p class="muted">无匹配记录。</p>';
+      return;
+    }
+    document.getElementById("events-table").innerHTML =
+      "<table><thead><tr><th>seq</th><th>状态</th><th>引理与说明</th><th>贡献者 / 模型</th><th>研究桌 / 来源</th><th>链接</th></tr></thead><tbody>" +
+      rows.map(ev => {
+        const label = ev.harvest_status === "refuted" ? "REFUTED" : (ev.harvest_status === "needs_shim" ? "GRH SHIM" : "READY");
+        const links = [];
+        if (safeUrl(ev.commit_url)) links.push('<a href="' + esc(ev.commit_url) + '" target="_blank" rel="noopener">commit</a>');
+        if (safeUrl(ev.file_url)) links.push('<a href="' + esc(ev.file_url) + '" target="_blank" rel="noopener">lean</a>');
+        if (safeUrl(ev.task_url)) links.push('<a href="' + esc(ev.task_url) + '" target="_blank" rel="noopener">api</a>');
+        const deps = (ev.conjectures_imports || []).length ? " · 社区依赖 " + ev.conjectures_imports.length : "";
+        return "<tr><td><code>" + esc(ev.seq) + "</code></td>" +
+          "<td><span class='pill " + esc(ev.harvest_status) + "'>" + label + "</span></td>" +
+          "<td><div><code>" + esc(ev.task_id) + "</code></div><div><code>" + esc(ev.module) + "</code>" + esc(deps) + "</div>" +
+          (ev.plain_statement_zh ? "<div class='stmt'>" + esc(ev.plain_statement_zh) + "</div>" : "") + "</td>" +
+          "<td>@" + esc(ev.author || "unknown") + (ev.model ? "<div class='stmt'>" + esc(ev.model) + (ev.harness ? " · " + esc(ev.harness) : "") + "</div>" : "") +
+          (ev.points ? "<div class='stmt'>+" + esc(ev.points) + " pts</div>" : "") + "</td>" +
+          "<td><code>" + esc(ev.desk) + "</code><div class='stmt'><code>" + esc(ev.source_group) + "</code></div></td>" +
+          "<td>" + links.join(" · ") + "</td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+
+  document.getElementById("q-search").addEventListener("input", renderEvents);
+  document.getElementById("q-status").addEventListener("change", renderEvents);
+  deskSel.addEventListener("change", renderEvents);
+  renderEvents();
+
+  document.getElementById("desk-count").textContent = (data.by_desk || []).length + " 个研究桌";
+  const deskRows = (data.by_desk || []).map(d =>
+    "<tr><td><code>" + esc(d.desk) + "</code></td><td>" + esc(d.proved) + "</td><td>" + esc(d.refuted) + "</td><td>" + esc(d.ready) + "</td><td>" + esc(d.needs_shim) + "</td><td>" + esc(d.points) + "</td></tr>"
+  ).join("");
+  const contribPills = (data.contributors || []).slice(0, 15).map(c => "<code>@" + esc(c.handle) + " (" + esc(c.count) + ")</code>").join(" ");
+  const modelPills = (data.models || []).slice(0, 12).map(m => "<code>" + esc(m.model) + " (" + esc(m.count) + ")</code>").join(" ");
+  document.getElementById("breakdown-body").innerHTML =
+    (deskRows ? "<table><thead><tr><th>研究桌</th><th>证明</th><th>反驳</th><th>直收</th><th>GRH</th><th>分值</th></tr></thead><tbody>" + deskRows + "</tbody></table>" : '<p class="muted">暂无研究桌统计。</p>') +
+    (contribPills ? "<p><strong>活跃贡献者：</strong>" + contribPills + "</p>" : "") +
+    (modelPills ? "<p><strong>模型分布：</strong>" + modelPills + "</p>" : "");
+})();
+</script>
+</body>
+</html>

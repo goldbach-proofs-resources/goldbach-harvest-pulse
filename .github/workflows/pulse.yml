@@ -1,0 +1,85 @@
+name: Archive Pulse Sync
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      max_commits:
+        description: Maximum commits to inspect per sync
+        type: string
+        required: false
+        default: "60"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: harvest-pulse-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Incremental read-only archive sync
+        id: sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 pulse.py sync \
+            --data-dir data \
+            --max-commits "${{ inputs.max_commits || '60' }}"
+
+      - name: Commit updated event feed
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/
+          if git diff --cached --quiet --exit-code; then
+            echo "No data changes to commit"
+            exit 0
+          fi
+          git commit -m "chore(events): sync archive feed to seq:${{ steps.sync.outputs.latest_seq }}"
+          git push origin HEAD:main
+
+  deploy-pages:
+    needs: sync
+    if: ${{ !cancelled() && needs.sync.result == 'success' && (needs.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: harvest-pulse-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build static site with fresh latest.json
+        run: python3 pulse.py build-site --data-dir data --reports reports --output _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

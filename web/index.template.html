@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Goldbach Harvest Pulse · 社区归档收割小报与增量源</title>
+<style>
+:root {
+  --page: #f6f4ed; --panel: #fffdf8; --tint: #ecece1; --command: #14241e; --command-ink: #f4efdf;
+  --ink: #17231e; --muted: #58625a; --line: #dad9cc; --accent: #204136;
+  --ok: #2e614d; --ok-soft: #e8f1ea; --danger: #a73e24; --danger-soft: #faeee4;
+  --sans: 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111815; --panel: #17211d; --tint: #1f2b26; --ink: #ebe7da; --muted: #a0aa9f;
+    --line: #2d3b35; --accent: #7ec4a5; --ok: #7ec4a5; --ok-soft: #1b3128;
+    --danger: #f08a6d; --danger-soft: #361d17;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.6 var(--sans); }
+header { background: var(--command); color: var(--command-ink); border-bottom: 4px solid #8c6b2d; padding: 32px 20px; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+h1 { margin: 8px 0; font-size: 30px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.btn { display: inline-block; padding: 8px 16px; border-radius: 8px; background: #8c6b2d; color: #fffdf8; font-weight: 700; }
+.btn.secondary { background: #204136; border: 1px solid #8c6b2d; }
+main { padding: 24px 0 48px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; color: var(--muted); text-transform: uppercase; }
+code { font-family: var(--mono); background: var(--tint); padding: 2px 5px; border-radius: 4px; font-size: 0.9em; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.danger { background: var(--danger-soft); color: var(--danger); }
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div style="color:#c7b27c;font-size:12px;font-weight:700;letter-spacing:0.1em">GOLDBACH HARVEST PULSE · 第三方外挂归档中心</div>
+    <h1>社区归档收割小报 &amp; 静态增量事件源</h1>
+    <p style="margin:6px 0 0;color:#d0d6cf">只读增量追踪 <code>goldbach-proofs</code> <code>main</code> 归档引理，为 <code>goldbach-harvest</code> 提供 2 秒短路静态源，并自动生成每日/每周小报、海报与反驳告警。</p>
+    <div class="actions">
+      __LATEST_BUTTON__
+      <a class="btn secondary" href="events/latest.json">机器增量源 events/latest.json</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card">
+    <h2 style="margin-top:0">历史期数</h2>
+    <table>
+      <thead><tr><th>期号</th><th>周期</th><th>归档统计</th><th>反驳告警</th><th>入口</th></tr></thead>
+      <tbody>
+        __REPORT_ROWS__
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2 style="margin-top:0">下游仓库 2 秒短路接入示例</h2>
+    <p class="muted">先拉取 <code>events/latest.json</code> 判断有无命中本仓的新归档引理；无命中直接退出，零主站 API 压力、零大仓检出。</p>
+    <pre style="background:var(--tint);padding:12px;border-radius:8px;overflow-x:auto;font-family:var(--mono);font-size:13px">python3 pulse.py check-match \
+  --feed https://goldbach-proofs-resources.github.io/goldbach-harvest-pulse/events/latest.json \
+  --harvest-config harvest.toml \
+  --after seq:0</pre>
+  </section>
+</main>
+</body>
+</html>

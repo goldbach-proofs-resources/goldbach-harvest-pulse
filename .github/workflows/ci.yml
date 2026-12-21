@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run offline unit tests
+        run: |
+          python3 -m compileall -q pulse.py src tests
+          python3 -m unittest discover -s tests -v
+      - name: Run offline demo pipeline
+        run: |
+          python3 pulse.py demo --output /tmp/pulse-demo
+          test -f /tmp/pulse-demo/data/events/latest.json
+          test -f /tmp/pulse-demo/reports/2026-12-21.html
+          test -f /tmp/pulse-demo/reports/2026-12-21.poster.svg
+          test -f /tmp/pulse-demo/site/index.html
+          test -f /tmp/pulse-demo/site/events/latest.json
