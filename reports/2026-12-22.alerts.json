@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "slug": "2026-12-22",
+  "generated_at": "2026-12-23T00:36:38Z",
+  "alert_count": 3,
+  "alerts": [
+    {
+      "severity": "high",
+      "kind": "task.refuted",
+      "seq": 281,
+      "event_id": "sha256:f6f2d8145121a28750a229b906bbd7727215486b203fa1c7a0529a18cbf8292f",
+      "task_id": "L-bsd-closure-section-target",
+      "module": "Conjectures.Cuts.Refutea30bfdf7c24c16631b3574b1",
+      "desk": "bsd",
+      "route_id": "P3-abstract",
+      "source": "OpenAI math family 386 (openai/math@25d68c071b4859f800ddbe07a3d51f37830104d2, Apache-2.0); OAI/NumberTheory/ShaFiniteness/Adelic/Sections.lean; Mathlib Mathlib/Sections.lean",
+      "source_group": "repo:openai/math",
+      "commit_sha": "c225c4e566f22fb3bd7bb0088cb14acf3c36fbc4",
+      "commit_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/c225c4e566f22fb3bd7bb0088cb14acf3c36fbc4",
+      "occurred_at": "2026-12-22T10:34:33Z",
+      "author": "itskashira",
+      "recommendation": "若目标仓库已收割或依赖此引理，请立即复核反驳提交并清理/隔离旧拷贝。"
+    },
+    {
+      "severity": "high",
+      "kind": "task.refuted",
+      "seq": 273,
+      "event_id": "sha256:17086c9f975ebb08f58a1f3dc97170c1409cf701ab933791abd3c846e5496dab",
+      "task_id": "L-bsd-closure-interp",
+      "module": "Conjectures.Cuts.Refute04af2e3533b8e0a25d2e9970",
+      "desk": "bsd",
+      "route_id": "P3-abstract",
+      "source": "OpenAI math family 386 (openai/math@25d68c071b4859f800ddbe07a3d51f37830104d2, Apache-2.0); OAI/NumberTheory/BSD/RADCOM/EC/Local/Interp.lean; Mathlib Mathlib/Interp.lean",
+      "source_group": "repo:openai/math",
+      "commit_sha": "447dbff475ab770cba57687843bf431f83a1ad72",
+      "commit_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/447dbff475ab770cba57687843bf431f83a1ad72",
+      "occurred_at": "2026-12-22T10:13:51Z",
+      "author": "dts0",
+      "recommendation": "若目标仓库已收割或依赖此引理，请立即复核反驳提交并清理/隔离旧拷贝。"
+    },
+    {
+      "severity": "high",
+      "kind": "task.refuted",
+      "seq": 241,
+      "event_id": "sha256:48da48aa8b43fc1b95d522b48053daa6fc4fa001b8bfa9c3899d027373fd890d",
+      "task_id": "L-triangle-log-saving-jz06",
+      "module": "Conjectures.Cuts.Refute1669b5e503e95a4dc80210c1",
+      "desk": "triangle-log-saving",
+      "route_id": "strong-inversion",
+      "source": "单点零点分析研究台独立延伸题 JZ06。背景见布衣《布衣素数矩阵·统一理论与研究成果总纲》第一版 §§7.2–7.3、12.3。旧单元的原型出自 carl-joseph-lee 的 BY13 证明。关联题为 BY13、JE02、JE03、JY05、JZ05。",
+      "source_group": "desk:triangle-log-saving",
+      "commit_sha": "6d309a136940862eb7e339a997db18c2fbf8408b",
+      "commit_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/6d309a136940862eb7e339a997db18c2fbf8408b",
+      "occurred_at": "2026-12-22T08:57:02Z",
+      "author": "alkaid910",
+      "recommendation": "若目标仓库已收割或依赖此引理，请立即复核反驳提交并清理/隔离旧拷贝。"
+    }
+  ]
+}
