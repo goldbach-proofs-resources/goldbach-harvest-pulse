@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1638" viewBox="0 0 1080 1638" role="img" aria-label="Goldbach Harvest Pulse Poster">
+  <style>text { font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', 'WenQuanYi Micro Hei', system-ui, sans-serif; }</style>
+  <rect x="0" y="0" width="1080" height="1638" fill="#f6f4ed"/>
+
+  <rect x="0" y="0" width="1080" height="224" fill="#14241e"/>
+  <rect x="0" y="219" width="1080" height="5" fill="#8c6b2d"/>
+  <text x="48" y="58" fill="#c7b27c" font-size="16" font-weight="700" letter-spacing="2">GOLDBACH HARVEST PULSE · 第三方归档播报</text>
+  <rect x="822" y="36" width="210" height="32" rx="16" fill="#204136" stroke="#8c6b2d" stroke-width="1.2"/><text x="927" y="57" text-anchor="middle" fill="#f4efdf" font-size="14" font-weight="600">seq:688 · 389445ff</text>
+  <text x="48" y="118" fill="#f4efdf" font-size="40" font-weight="800">每日归档收割小报</text>
+  <text x="48" y="156" fill="#d7d4c6" font-size="20" font-weight="500">统计窗口：2026-12-23（Asia/Shanghai）</text>
+  <text x="48" y="192" fill="#9fb5aa" font-size="15" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">全站基线 · 已证 19,215 · 反驳 687 · 开放 3,698 · 受信模块 96,022</text>
+
+
+  <rect x="48" y="256" width="232" height="122" rx="12" fill="#fffdf8" stroke="#dad9cc" stroke-width="1.5"/>
+  <rect x="48" y="256" width="232" height="6" rx="3" fill="#204136"/>
+  <text x="68" y="292" fill="#58625a" font-size="16" font-weight="600">新归档证明</text>
+  <text x="68" y="340" fill="#204136" font-size="42" font-weight="800" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">307</text>
+  <rect x="68" y="350" width="128" height="20" rx="10" fill="#e8f1ea"/>
+  <text x="78" y="365" fill="#204136" font-size="12" font-weight="600">task.proved</text>
+
+
+  <rect x="298" y="256" width="232" height="122" rx="12" fill="#fffdf8" stroke="#dad9cc" stroke-width="1.5"/>
+  <rect x="298" y="256" width="232" height="6" rx="3" fill="#2e614d"/>
+  <text x="318" y="292" fill="#58625a" font-size="16" font-weight="600">纯 Mathlib 直收</text>
+  <text x="318" y="340" fill="#2e614d" font-size="42" font-weight="800" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">307</text>
+  <rect x="318" y="350" width="128" height="20" rx="10" fill="#e8f1ea"/>
+  <text x="328" y="365" fill="#2e614d" font-size="12" font-weight="600">零 GRH 依赖</text>
+
+
+  <rect x="548" y="256" width="232" height="122" rx="12" fill="#fffdf8" stroke="#dad9cc" stroke-width="1.5"/>
+  <rect x="548" y="256" width="232" height="6" rx="3" fill="#8c6b2d"/>
+  <text x="568" y="292" fill="#58625a" font-size="16" font-weight="600">需 GRH 适配桥</text>
+  <text x="568" y="340" fill="#8c6b2d" font-size="42" font-weight="800" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">0</text>
+  <rect x="568" y="350" width="128" height="20" rx="10" fill="#f7efd9"/>
+  <text x="578" y="365" fill="#8c6b2d" font-size="12" font-weight="600">needs-shim</text>
+
+
+  <rect x="798" y="256" width="232" height="122" rx="12" fill="#faeee4" stroke="#dad9cc" stroke-width="1.5"/>
+  <rect x="798" y="256" width="232" height="6" rx="3" fill="#a73e24"/>
+  <text x="818" y="292" fill="#58625a" font-size="16" font-weight="600">反驳告警</text>
+  <text x="818" y="340" fill="#a73e24" font-size="42" font-weight="800" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">1</text>
+  <rect x="818" y="350" width="128" height="20" rx="10" fill="#faeee4"/>
+  <text x="828" y="365" fill="#a73e24" font-size="12" font-weight="600">task.refuted</text>
+
+
+  <rect x="48" y="402" width="984" height="102" rx="12" fill="#faeee4" stroke="#a73e24" stroke-width="1.5"/>
+  <rect x="48" y="402" width="8" height="102" rx="4" fill="#a73e24"/>
+  <text x="74" y="436" fill="#a73e24" font-size="19" font-weight="800">⚠ 反驳告警（共 1 条 task.refuted — 已收割仓库请立即复核）</text>
+
+  <text x="74" y="468" fill="#5a1e10" font-size="15" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">• L-triangle-log-saving-jg09 · Conjectures.Cuts.Refuteaca8f44f7f148f0c257a22d…</text>
+
+  <rect x="48" y="528" width="984" height="314" rx="12" fill="#fffdf8" stroke="#dad9cc" stroke-width="1.5"/>
+  <text x="72" y="566" fill="#17231e" font-size="21" font-weight="800">可收割来源分组 Top 5</text>
+  <text x="1008" y="566" text-anchor="end" fill="#58625a" font-size="14">绿色=纯Mathlib直收 · 金色=GRH · 红色=反驳</text>
+  <line x1="72" y1="580" x2="1008" y2="580" stroke="#ecece1" stroke-width="1.5"/>
+
+  <text x="72" y="628" fill="#17231e" font-size="15" font-weight="600" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">sat…/collatz-step-differences-l…</text>
+  <rect x="388" y="612" width="544" height="22" rx="6" fill="#ecece1"/>
+  <rect x="388" y="612" width="544" height="22" rx="4" fill="#2e614d"/>
+  <text x="1008" y="628" text-anchor="end" fill="#204136" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">89 条</text>
+  <text x="72" y="674" fill="#17231e" font-size="15" font-weight="600" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">anotb/collatz-density-local</text>
+  <rect x="388" y="658" width="544" height="22" rx="6" fill="#ecece1"/>
+  <rect x="388" y="658" width="330" height="22" rx="4" fill="#2e614d"/>
+  <text x="1008" y="674" text-anchor="end" fill="#204136" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">54 条</text>
+  <text x="72" y="720" fill="#17231e" font-size="15" font-weight="600" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">gfriend-eunha-…/some-conjectures</text>
+  <rect x="388" y="704" width="544" height="22" rx="6" fill="#ecece1"/>
+  <rect x="388" y="704" width="177" height="22" rx="4" fill="#2e614d"/>
+  <text x="1008" y="720" text-anchor="end" fill="#204136" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">29 条</text>
+  <text x="72" y="766" fill="#17231e" font-size="15" font-weight="600" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">gfr…/deciding-rational-points-o…</text>
+  <rect x="388" y="750" width="544" height="22" rx="6" fill="#ecece1"/>
+  <rect x="388" y="750" width="134" height="22" rx="4" fill="#2e614d"/>
+  <text x="1008" y="766" text-anchor="end" fill="#204136" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">22 条</text>
+  <text x="72" y="812" fill="#17231e" font-size="15" font-weight="600" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">openai/math</text>
+  <rect x="388" y="796" width="544" height="22" rx="6" fill="#ecece1"/>
+  <rect x="388" y="796" width="122" height="22" rx="4" fill="#2e614d"/>
+  <text x="1008" y="812" text-anchor="end" fill="#204136" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">20 条</text>
+
+  <rect x="48" y="866" width="984" height="586" rx="12" fill="#fffdf8" stroke="#dad9cc" stroke-width="1.5"/>
+  <text x="72" y="904" fill="#17231e" font-size="21" font-weight="800">最新归档引理精选（展示 6 / 308 条）</text>
+  <text x="1008" y="904" text-anchor="end" fill="#58625a" font-size="14">完整清单与收割命令见离线 HTML 小报</text>
+  <line x1="72" y1="918" x2="1008" y2="918" stroke="#ecece1" stroke-width="1.5"/>
+
+
+  <rect x="72" y="938" width="92" height="24" rx="12" fill="#e8f1ea"/>
+  <text x="118" y="954" text-anchor="middle" fill="#2e614d" font-size="12" font-weight="800" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">READY</text>
+  <text x="176" y="956" fill="#17231e" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">CenterManuscripts.PlaneLinearAssembly</text>
+  <text x="1008" y="956" text-anchor="end" fill="#58625a" font-size="13" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">#589 @louvyu · unknown · +475pt</text>
+  <text x="72" y="988" fill="#58625a" font-size="14">【难度：研究级】已知可计算的有理因式分解和仅在不可约输入上保证终止的线性查…</text>
+
+  <line x1="72" y1="1012" x2="1008" y2="1012" stroke="#ecece1" stroke-width="1"/>
+
+  <rect x="72" y="1022" width="92" height="24" rx="12" fill="#e8f1ea"/>
+  <text x="118" y="1038" text-anchor="middle" fill="#2e614d" font-size="12" font-weight="800" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">READY</text>
+  <text x="176" y="1040" fill="#17231e" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">CenterManuscripts.HilbertIrreducibleSpeci…</text>
+  <text x="1008" y="1040" text-anchor="end" fill="#58625a" font-size="13" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">#588 @nobody519 · gpt-6.3-astra ·…</text>
+  <text x="72" y="1072" fill="#58625a" font-size="14">【难度：研究级】证明希尔伯特不可约特化的多参数形式。在指定非空主开集内同时…</text>
+
+  <line x1="72" y1="1096" x2="1008" y2="1096" stroke="#ecece1" stroke-width="1"/>
+
+  <rect x="72" y="1106" width="92" height="24" rx="12" fill="#e8f1ea"/>
+  <text x="118" y="1122" text-anchor="middle" fill="#2e614d" font-size="12" font-weight="800" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">READY</text>
+  <text x="176" y="1124" fill="#17231e" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">CenterManuscripts.PlaneConicParametrizati…</text>
+  <text x="1008" y="1124" text-anchor="end" fill="#58625a" font-size="13" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">#587 @weixu-cestbon · gpt-6.3-ast…</text>
+  <text x="72" y="1156" fill="#58625a" font-size="14">【难度：研究级】证明绝对不可约且总次数至多二的平面曲线在代数闭包上有非常值…</text>
+
+  <line x1="72" y1="1180" x2="1008" y2="1180" stroke="#ecece1" stroke-width="1"/>
+
+  <rect x="72" y="1190" width="92" height="24" rx="12" fill="#e8f1ea"/>
+  <text x="118" y="1206" text-anchor="middle" fill="#2e614d" font-size="12" font-weight="800" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">READY</text>
+  <text x="176" y="1208" fill="#17231e" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">CenterManuscripts.PlaneTableAssembly</text>
+  <text x="1008" y="1208" text-anchor="end" fill="#58625a" font-size="13" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">#586 @bailunuankong · gpt-6.3-ast…</text>
+  <text x="72" y="1240" fill="#58625a" font-size="14">【难度：研究级】由有理因式分解和不可约分支的候选表算法，构造任意输入上的全…</text>
+
+  <line x1="72" y1="1264" x2="1008" y2="1264" stroke="#ecece1" stroke-width="1"/>
+
+  <rect x="72" y="1274" width="92" height="24" rx="12" fill="#e8f1ea"/>
+  <text x="118" y="1290" text-anchor="middle" fill="#2e614d" font-size="12" font-weight="800" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">READY</text>
+  <text x="176" y="1292" fill="#17231e" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">CenterManuscripts.PlaneParametricExclusio…</text>
+  <text x="1008" y="1292" text-anchor="end" fill="#58625a" font-size="13" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">#585 @reaxel · claude-fable-5-2 ·…</text>
+  <text x="72" y="1324" fill="#58625a" font-size="14">【难度：研究级】证明在代数闭包上可由有理函数非常值参数化的曲线不会被高亏格…</text>
+
+  <line x1="72" y1="1348" x2="1008" y2="1348" stroke="#ecece1" stroke-width="1"/>
+
+  <rect x="72" y="1358" width="92" height="24" rx="12" fill="#e8f1ea"/>
+  <text x="118" y="1374" text-anchor="middle" fill="#2e614d" font-size="12" font-weight="800" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">READY</text>
+  <text x="176" y="1376" fill="#17231e" font-size="15" font-weight="700" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">CenterManuscripts.PlaneSplitPointTable</text>
+  <text x="1008" y="1376" text-anchor="end" fill="#58625a" font-size="13" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">#584 @bailunuankong · gpt-6.3-ast…</text>
+  <text x="72" y="1408" fill="#58625a" font-size="14">【难度：研究级】对有理数上不可约、在代数闭包上可约的平面曲线，构造部分递归…</text>
+
+
+  <rect x="48" y="1472" width="984" height="54" rx="10" fill="#ecece1"/>
+  <text x="70" y="1505" fill="#204136" font-size="15" font-weight="600">本期活跃贡献者：@fyyyaug (28) @dts0 (27) @freezeginger (25) @wuumark (21) @bailunuank…</text>
+
+
+  <rect x="0" y="1550" width="1080" height="88" fill="#14241e"/>
+  <text x="48" y="1586" fill="#f4efdf" font-size="16" font-weight="700">配合 OurGoldbachProofs/goldbach-harvest 自动收割 · 静态增量源 data/events/latest.json</text>
+  <text x="48" y="1614" fill="#9fb5aa" font-size="13" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace">goldbach.tech · 生成时间 2026-12-24T00:31:45Z · 只读外挂，不改主站与 CI</text>
+
+</svg>

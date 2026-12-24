@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "slug": "2026-12-23",
+  "generated_at": "2026-12-24T00:31:45Z",
+  "alert_count": 1,
+  "alerts": [
+    {
+      "severity": "high",
+      "kind": "task.refuted",
+      "seq": 567,
+      "event_id": "sha256:72660c4aafcc9b4dde844c9fea66d1ed6254ae9fbdb05bea52823b132a678cdd",
+      "task_id": "L-triangle-log-saving-jg09",
+      "module": "Conjectures.Cuts.Refuteaca8f44f7f148f0c257a22d3",
+      "desk": "triangle-log-saving",
+      "route_id": "strong-inversion",
+      "source": "单点零点分析研究台独立延伸题 JG09。背景见布衣《布衣素数矩阵·统一理论与研究成果总纲》第一版 §§7.2–7.3、12.3。参见 goldbach-proofs 中 alkaid910 的 JR06 构造和 cyrofan 的 JR11 构造，二者承接 xiao-qiu-qiu 的 JE02。关联题为 JR06、JR11、JY15。",
+      "source_group": "desk:triangle-log-saving",
+      "commit_sha": "1009a7bd0722121f37ee9bba3eebf0e6bc95cee9",
+      "commit_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/1009a7bd0722121f37ee9bba3eebf0e6bc95cee9",
+      "occurred_at": "2026-12-23T15:08:41Z",
+      "author": "fyyyaug",
+      "recommendation": "若目标仓库已收割或依赖此引理，请立即复核反驳提交并清理/隔离旧拷贝。"
+    }
+  ]
+}
