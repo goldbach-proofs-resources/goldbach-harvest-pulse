@@ -1,51 +1,51 @@
 {
   "schema_version": 1,
-  "last_commit_sha": "58d13a3d54f13ad466be8e111ac866de25701065",
-  "head_etag": "W/\"b22af5189155b21c6c68f5943cb1c8a15fe79d175c4f11a4ae0adef5625b5d36\"",
-  "latest_seq": 969,
-  "total_events": 969,
-  "verified_imports_sha256": "ed29745ba4d81392c688b9af88817c2adc1f2467f5099bf92a77e49bae0c9c38",
-  "verified_imports_cdn_url": "https://static.goldbach.tech/assets/site/prod/verified-imports/v1/ed29745ba4d81392c688b9af88817c2adc1f2467f5099bf92a77e49bae0c9c38.json",
-  "last_sync_at": "2026-12-25T15:49:50Z",
+  "last_commit_sha": "a5ff2b0292d20238e23e3650db62cd5b37c182e3",
+  "head_etag": "W/\"eceaeecb0ee5fa3f6b213b55e4c882df79ac1844bf6157a83cecd438f2628e33\"",
+  "latest_seq": 1019,
+  "total_events": 1019,
+  "verified_imports_sha256": "a9242823ae63a7d42092b724b39f1089103d4190d38962a4de2678c404a7a84a",
+  "verified_imports_cdn_url": "https://static.goldbach.tech/assets/site/prod/verified-imports/v1/a9242823ae63a7d42092b724b39f1089103d4190d38962a4de2678c404a7a84a.json",
+  "last_sync_at": "2026-12-25T20:56:24Z",
   "overview": {
     "policy_version": "v3.2",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "ci_dispatch_mode": "v4",
     "ci_v4_configured": true,
-    "verified_imports_sha256": "3d3dad985897fa568f3c728a105b91cf0034fb36291bcff26e22fefd8bfd91c5",
+    "verified_imports_sha256": "9a1ab9a47078566748ff3a6419665805d26a3107eb8d8877843f402b42e9eea0",
     "tasks": {
-      "closed": 1265,
-      "refuted": 745,
-      "open": 3878,
-      "proved": 20425
+      "closed": 1280,
+      "refuted": 748,
+      "open": 3936,
+      "proved": 21026
     },
     "submissions": {
-      "superseded": 7062,
+      "superseded": 7283,
       "cancelled": 165,
-      "queued": 3,
-      "running": 3,
-      "error": 98,
-      "rejected": 6175,
-      "accepted": 16950
+      "queued": 20,
+      "running": 1,
+      "error": 100,
+      "rejected": 6474,
+      "accepted": 17554
     },
     "jobs": {
-      "queued": 5,
-      "failed": 163,
-      "running": 3,
-      "completed": 38294,
-      "cancelled": 726
+      "queued": 24,
+      "failed": 166,
+      "running": 1,
+      "completed": 39880,
+      "cancelled": 773
     },
     "ci_queue": {
       "v3_queued": 0,
       "v3_running": 0,
       "v4_ready": 0,
       "v4_retry": 0,
-      "v4_dispatched": 5,
-      "v4_running": 3
+      "v4_dispatched": 24,
+      "v4_running": 1
     },
     "ci_v3_inflight": 0,
-    "ci_v4_inflight": 8,
-    "verified_imports_count": 103588,
+    "ci_v4_inflight": 25,
+    "verified_imports_count": 104824,
     "workers_online": 0,
     "workers_total": 1
   }
