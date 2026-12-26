@@ -29,7 +29,7 @@ python3 pulse.py demo --output demo-out
 ### 2. 真实公开只读增量同步
 
 ```bash
-# 可选设置 GH_TOKEN 提升 GitHub API 配额（无 token 时自动回退到免配额 Atom + patch 源）
+# 可选设置 GH_TOKEN 提升 GitHub API 配额。首次采样可回退到免配额 Atom + patch 源。
 python3 pulse.py sync --data-dir data --max-commits 30
 
 # 生成当日/本周/快照小报与海报
@@ -40,6 +40,10 @@ python3 pulse.py digest --data-dir data --output reports --period snapshot --win
 # 构建 GitHub Pages 静态站点（同时发布小报与 events/latest.json）
 python3 pulse.py build-site --data-dir data --reports reports --output _site
 ```
+
+首次同步只采样最近的 `--max-commits` 条提交。有游标后，按 [GitHub 比较接口的时间顺序](https://docs.github.com/en/rest/commits/commits#compare-two-commits)分批追赶。每次最多检查指定数量的新提交。若 `data/state.json` 的 `pending_compare` 非空，下一次同步会从同一区间继续，可重复执行上面的同步命令直到清空。区间未完成时，当前提交只表示处理进度。Atom 不能确认合并引入的旧提交，发现新 HEAD 时须等 REST 恢复后继续。请勿用 `--ignore-state` 补漏，该选项会重新取最近的样本。
+
+任务详情暂时不可用时，系统在 `retry_shas` 中仅保存公开提交 SHA，每次额外轮询最多 3 条，包括上游未更新时。恢复的事件会获得新序号，并按原发生日期入账。长期未恢复的 SHA 需检查源端可用性。已被旧版本跳过的历史提交需要另行对账。
 
 ### 3. 下游仓库 2 秒短路判定（配合 `goldbach-harvest`）
 
@@ -52,7 +56,8 @@ python3 pulse.py check-match \
   --after seq:42
 ```
 
-- `matched_count == 0`：直接结束，**0 次大仓 checkout、0 次主站 API 扫描**；
+- 先检查 `needs_backfill`。若为真，必须按日分片补齐缺口、核对序号后再推进游标。重试事件可能写入较早日期的分片。
+- 未缺页且 `matched_count == 0` 时，直接结束，**0 次大仓 checkout、0 次主站 API 扫描**。
 - `matched_count > 0`：把输出的 `focus_task_ids` 传给 `goldbach-harvest --focus-task-id` 定向收割。
 
 ### 4. 可选只读 SQLite 快照模式
