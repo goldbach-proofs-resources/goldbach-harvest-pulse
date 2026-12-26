@@ -180,15 +180,44 @@ class ArchiveResumeTests(unittest.TestCase):
         self.sync(60, "--ignore-state")
         self.check_events([1, 3, 4, 2])
 
-    def test_atom_without_base_cannot_advance(self):
+    def test_error_object_and_incomplete_visibility_stay_queued(self):
+        self.head = 1
+        for detail in ({"message": "retry later"}, {"status": "proved"},
+                       {"id": "another", "visibility": "public", "status": "proved"}):
+            with patch.object(self, "detail", return_value=detail):
+                self.sync(60)
+            self.check_events([])
+            self.assertEqual(self.ledger.load_state()["retry_shas"], [sha(1)])
+        self.sync(60)
+        self.check_events([1])
+
+    def test_interrupted_export_is_repaired_on_304(self):
+        self.head = 2
+        with patch.object(pulse, "write_latest_feed", side_effect=OSError("disk full")):
+            self.sync(60, error="disk full")
+        self.assertEqual(self.sync(60)["changed"], "true")
+        feed = json.loads((self.ledger.events_dir / "latest.json").read_text(encoding="utf8"))
+        self.assertEqual([x["seq"] for x in feed["events"]], [1, 2])
+        self.assertEqual(self.sync(60)["changed"], "false")
+
+    def test_atom_seed_handles_malformed_patch_but_cannot_prove_merge_ancestry(self):
         def request(url, **kw):
             if url.endswith(".atom"):
-                feed = (f'<feed xmlns="http://www.w3.org/2005/Atom"><entry>'
-                        f'<id>tag:github.com,2008:Grit::Commit/{sha(9)}</id>'
-                        '<title>Merge</title><updated>2026-12-25T01:00:00Z</updated></entry></feed>')
+                entries = "".join(
+                    f'<entry><id>tag:github.com,2008:Grit::Commit/{sha(n)}</id><title>{title}</title>'
+                    '<updated>2026-12-25T01:00:00Z</updated></entry>'
+                    for n, title in [(9, "Merge"), (1, "Base"), (2, "Verify t-2 (Conjectures.Example.T2)")]
+                )
+                feed = f'<feed xmlns="http://www.w3.org/2005/Atom">{entries}</feed>'
                 return 200, {}, feed.encode()
+            if url.endswith(".patch"):
+                return 200, {}, b"<html>temporary error</html>"
             return 403, {}, b""
 
-        src = PublicGitAndApiSource(request_fn=request, github_token="fixture")
-        with self.assertRaisesRegex(SourceError, "full gap"):
-            src.fetch_batch(last_commit_sha=sha(1))
+        src = PublicGitAndApiSource(request_fn=request, github_token="fixture", request_delay_s=0)
+        src.fetch_task_detail = self.detail
+        src._fetch_lean_raw = lambda *a: b"-- fixture"
+        for base in (1, 7):
+            with self.assertRaisesRegex(SourceError, "full gap"):
+                src.fetch_batch(last_commit_sha=sha(base))
+        self.assertEqual([c.task_id for c in src.fetch_batch().candidates], ["t-2"])

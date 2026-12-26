@@ -544,12 +544,10 @@ class PublicGitAndApiSource(SourceAdapter):
             return True, head_sha, new_etag, []
 
         if last_commit_sha:
-            base = next((i for i, e in enumerate(entries) if e["sha"] == last_commit_sha.lower()), None)
-            if base is None or base > max_commits:
-                raise SourceError("Atom feed cannot cover the full gap; retry when REST is available")
-            selected = entries[:base]
-        else:
-            selected = entries[:max_commits]
+            # Seeing the base in a time-sorted feed is insufficient: a merge
+            # can introduce an older side commit *after* that base in the feed.
+            raise SourceError("Atom feed cannot establish the full gap; retry when REST is available")
+        selected = entries[:max_commits]
         selected.reverse()
 
         detailed: list[dict[str, Any]] = []
@@ -561,8 +559,8 @@ class PublicGitAndApiSource(SourceAdapter):
                 continue
             patch_url = f"{self.github_web_base}/{self.upstream_repo}/commit/{entry['sha']}.patch"
             p_status, _, p_raw = self._request(patch_url, timeout=25, retries=2)
-            if p_status == 200 and p_raw:
-                parsed = parse_patch_commit(p_raw.decode("utf-8", "replace"))
+            parsed = parse_patch_commit(p_raw.decode("utf-8", "replace")) if p_status == 200 and p_raw else None
+            if parsed and parse_commit_metadata(parsed["message"]):
                 detailed.append(
                     {
                         "sha": entry["sha"],
@@ -687,17 +685,17 @@ class PublicGitAndApiSource(SourceAdapter):
             if self.request_delay_s:
                 time.sleep(self.request_delay_s)
 
-            if not task:
+            visibility = str((task or {}).get("visibility") or "").strip().lower()
+            if visibility and visibility != "public":
+                continue
+            status_val = str((task or {}).get("status") or "").strip().lower()
+            if not task or not visibility or not status_val or task.get("id", task_id) != task_id:
                 pending.append(commit_sha)
-                warnings.append(f"missing task detail for commit {commit_sha}; queued for retry")
+                warnings.append(f"incomplete task detail for commit {commit_sha}; queued for retry")
                 continue
 
             # Strict public-only + terminal-state invariant.
-            visibility = str(task.get("visibility") or "public").strip().lower()
-            if visibility != "public":
-                continue
-            status_val = str(task.get("status") or "").strip().lower()
-            if status_val == "refuted" or meta["verb"] == "refute" or "refut" in meta["kind"].lower():
+            if status_val == "refuted":
                 event_type = "task.refuted"
             elif status_val == "proved":
                 event_type = "task.proved"

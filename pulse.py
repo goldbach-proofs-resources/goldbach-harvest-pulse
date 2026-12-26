@@ -75,14 +75,27 @@ def cmd_sync(args: argparse.Namespace) -> int:
     )
 
     if batch.not_modified:
+        # A local process can stop between the atomic state and feed writes.
+        # Repair the export even when the upstream HEAD returns 304.
+        try:
+            feed = json.loads((ledger.events_dir / "latest.json").read_text(encoding="utf-8"))
+        except (FileNotFoundError, ValueError):
+            feed = None
+        repair = bool(state.get("last_commit_sha")) and (
+            not isinstance(feed, dict) or feed.get("latest_seq") != state["latest_seq"]
+            or feed.get("upstream_commit") != state["last_commit_sha"]
+        )
+        if repair:
+            write_latest_feed(ledger, upstream_repo=args.upstream_repo, window_size=args.window_size)
         out = {
             "not_modified": True,
+            "feed_repaired": repair,
             "added": 0,
             "latest_seq": int(state.get("latest_seq") or 0),
             "head_commit": batch.head_commit,
             "warnings": batch.warnings,
         }
-        _write_github_output({"changed": "false", "added": 0, "latest_seq": out["latest_seq"]})
+        _write_github_output({"changed": "true" if repair else "false", "added": 0, "latest_seq": out["latest_seq"]})
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0
 
