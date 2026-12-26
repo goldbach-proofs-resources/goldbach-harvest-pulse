@@ -165,7 +165,13 @@ class EventLedger:
         sync_ts = now_iso or _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         if batch.head_commit:
             state["last_commit_sha"] = batch.head_commit
-        if batch.head_etag:
+        if batch.retry_shas is not None:
+            # The cursor, unfinished range and retry queue share one atomic
+            # state write, after event shards. A partial range has no HEAD ETag.
+            state["pending_compare"] = batch.pending_compare
+            state["retry_shas"] = batch.retry_shas
+            state["head_etag"] = batch.head_etag
+        elif batch.head_etag:
             state["head_etag"] = batch.head_etag
         if batch.verified_imports_sha256:
             state["verified_imports_sha256"] = batch.verified_imports_sha256

@@ -41,6 +41,10 @@ python3 pulse.py digest --data-dir data --output reports --period snapshot --win
 python3 pulse.py build-site --data-dir data --reports reports --output _site
 ```
 
+首次同步只采样最近的 `--max-commits` 条提交。有游标后，按 [GitHub 比较接口的时间顺序](https://docs.github.com/en/rest/commits/commits#compare-two-commits)分批追赶。每次最多检查指定数量的新提交。若 `data/state.json` 的 `pending_compare` 非空，下一次同步会从同一区间继续，可重复执行上面的同步命令直到清空。区间未完成时，当前提交只表示处理进度。Atom 回退无法完整覆盖增量时会报错并保留原游标。请勿用 `--ignore-state` 补漏，该选项会重新取最近的样本。
+
+任务详情暂时不可用时，系统在 `retry_shas` 中仅保存公开提交 SHA，每次额外轮询最多 3 条，包括上游未更新时。恢复的事件会获得新序号，并按原发生日期入账。长期未恢复的 SHA 需检查源端可用性。已被旧版本跳过的历史提交需要另行对账。
+
 ### 3. 下游仓库 2 秒短路判定（配合 `goldbach-harvest`）
 
 外部发题仓库在真正检出 `goldbach-proofs` 之前，先执行一次轻量匹配：

@@ -62,10 +62,16 @@ def cmd_sync(args: argparse.Namespace) -> int:
 
     last_sha = "" if args.ignore_state else str(state.get("last_commit_sha") or "")
     last_etag = "" if args.ignore_state else str(state.get("head_etag") or "")
+    resume = {}
+    if args.source_mode != "sqlite":
+        resume["retry_shas"] = state.get("retry_shas", [])
+        if not args.ignore_state:
+            resume["pending_compare"] = state.get("pending_compare")
     batch = source.fetch_batch(
         last_commit_sha=last_sha,
         last_etag=last_etag,
         max_commits=args.max_commits,
+        **resume,
     )
 
     if batch.not_modified:
@@ -95,9 +101,16 @@ def cmd_sync(args: argparse.Namespace) -> int:
         "latest_feed": str(latest_path),
         "warnings": batch.warnings,
     }
+    # The workflow commits data/ only when changed is true. Persist progress
+    # even if this slice contains only merges, filtered tasks or duplicates.
+    progressed = (
+        new_state["last_commit_sha"] != state["last_commit_sha"]
+        or new_state.get("pending_compare") != state.get("pending_compare")
+        or new_state.get("retry_shas", []) != state.get("retry_shas", [])
+    )
     _write_github_output(
         {
-            "changed": "true" if added else "false",
+            "changed": "true" if added or progressed else "false",
             "added": len(added),
             "latest_seq": new_state["latest_seq"],
             "head_commit": new_state["last_commit_sha"],
