@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "slug": "2026-12-26",
+  "generated_at": "2026-12-26T23:48:11Z",
+  "alert_count": 1,
+  "alerts": [
+    {
+      "severity": "high",
+      "kind": "task.refuted",
+      "seq": 1022,
+      "event_id": "sha256:37a7c36b3951effd33981b9986df85926f132ae24569e88fb3a2025fd0129087",
+      "task_id": "L-bsd-sha-av-arena-tag-scale",
+      "module": "Conjectures.Cuts.Refute559427cafa42234439b4bf29",
+      "desk": "bsd",
+      "route_id": "default",
+      "source": "openai/math@25d68c071b4859f800ddbe07a3d51f37830104d2 (Apache-2.0); RankCircuits/Modular/Preserves",
+      "source_group": "repo:openai/math",
+      "commit_sha": "c0f361f6118dd8ee81b64ccaa7e9d6123ed3ef3a",
+      "commit_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/c0f361f6118dd8ee81b64ccaa7e9d6123ed3ef3a",
+      "occurred_at": "2026-12-25T23:46:32Z",
+      "author": "carl-joseph-lee",
+      "recommendation": "若目标仓库已收割或依赖此引理，请立即复核反驳提交并清理/隔离旧拷贝。"
+    }
+  ]
+}
