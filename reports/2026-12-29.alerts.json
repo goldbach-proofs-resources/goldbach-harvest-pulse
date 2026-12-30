@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "2026-12-29",
+  "generated_at": "2026-12-30T01:25:17Z",
+  "alert_count": 2,
+  "alerts": [
+    {
+      "severity": "high",
+      "kind": "task.refuted",
+      "seq": 1903,
+      "event_id": "sha256:c518138ccb00fac4ed8f7fed6ba1c58b5afb831a35e58356071ef6a8777725df",
+      "task_id": "L-langlands-bridges-ribbon-moving-open-orbit",
+      "module": "Conjectures.Cuts.Refute4aa44d6f4a9505f822e72ac3",
+      "desk": "langlands-bridges",
+      "route_id": "growth-specialization",
+      "source": "Jihao Liu, Global Langlands functoriality over function fields, liuxiv:2612.0205v1, Theorem 39.8(3), pp. 2197, 2200–2201, both charts and frame changes. https://jihaoliu.org/abs/2612.0205v1/",
+      "source_group": "web:jihaoliu.org",
+      "commit_sha": "3fe65902a59b9865e352d817c35cc18d2b1ba486",
+      "commit_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/3fe65902a59b9865e352d817c35cc18d2b1ba486",
+      "occurred_at": "2026-12-29T12:29:59Z",
+      "author": "lovelytoady",
+      "recommendation": "若目标仓库已收割或依赖此引理，请立即复核反驳提交并清理/隔离旧拷贝。"
+    },
+    {
+      "severity": "high",
+      "kind": "task.refuted",
+      "seq": 1758,
+      "event_id": "sha256:b07ecff0f548ed638f91ed3fad6809ea25ddb5da00498edd89bd4148b1417731",
+      "task_id": "L-triangle-log-saving-uh04",
+      "module": "Conjectures.Cuts.Refute33258854c6d8dd48b5001301",
+      "desk": "triangle-log-saving",
+      "route_id": "strong-inversion",
+      "source": "单点零点分析研究台延伸题 UH04。参考 TR03 的 heyangshang 反驳、TR01 与 TR02 的 umaribnlaahad 验收证明。",
+      "source_group": "desk:triangle-log-saving",
+      "commit_sha": "81af8cde200bc2a79acc9e0ae2ce98f96f35173f",
+      "commit_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/81af8cde200bc2a79acc9e0ae2ce98f96f35173f",
+      "occurred_at": "2026-12-29T02:37:12Z",
+      "author": "chiyahoho",
+      "recommendation": "若目标仓库已收割或依赖此引理，请立即复核反驳提交并清理/隔离旧拷贝。"
+    }
+  ]
+}
