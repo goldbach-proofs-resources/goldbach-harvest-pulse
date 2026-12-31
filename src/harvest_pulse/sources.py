@@ -178,6 +178,8 @@ class SyncBatch:
     verified_imports_sha256: str
     verified_imports_cdn_url: str
     warnings: list[str] = dataclasses.field(default_factory=list)
+    pending_compare: dict[str, Any] | None = None
+    retry_shas: list[str] | None = None
 
 
 def parse_commit_metadata(message: str) -> dict[str, str] | None:
@@ -420,10 +422,49 @@ class PublicGitAndApiSource(SourceAdapter):
             return raw
         return None
 
+    def _compare_page_range(
+        self, base: str, target: str, offset: int, limit: int
+    ) -> tuple[list[dict[str, Any]], int]:
+        """Read a bounded chronological slice of one immutable BASE..HEAD range.
+
+        A page can end on a side branch. Using its final SHA as the next
+        comparison base can skip siblings or replay the other side of a merge.
+        """
+        if offset < 0 or not all(re.fullmatch(r"[0-9a-f]{40}", s) for s in (base, target)):
+            raise SourceError("invalid comparison checkpoint")
+        url = f"{self.api_base}/repos/{self.upstream_repo}/compare/{base}...{target}"
+        commits = []
+        total = None
+        while len(commits) < limit:
+            page, skip = divmod(offset + len(commits), 100)
+            status, _, raw = self._request(
+                f"{url}?per_page=100&page={page + 1}", headers=self._gh_headers(), timeout=30, retries=2
+            )
+            if status != 200 or not raw:
+                raise SourceError(f"cannot resume archive comparison: HTTP {status}")
+            data = json.loads(raw)
+            chunk = data.get("commits")
+            count = data.get("total_commits")
+            if (data.get("status") != "ahead" or not isinstance(count, int)
+                    or (total is not None and count != total) or not isinstance(chunk, list)
+                    or len(chunk) != min(100, count - page * 100) or skip >= len(chunk)):
+                raise SourceError("incomplete or diverged archive comparison; keeping previous checkpoint")
+            total = count
+            for item in chunk[skip:skip + limit - len(commits)]:
+                commit = self._normalize_api_commit(item)
+                if not re.fullmatch(r"[0-9a-f]{40}", commit["sha"]) or not item.get("commit"):
+                    raise SourceError("invalid archive commit")
+                commits.append(commit)
+            if offset + len(commits) == total:
+                if commits[-1]["sha"] != target:
+                    raise SourceError("archive comparison did not end at the pinned head")
+                break
+        return commits, total
+
     def _list_commits_via_api(
         self, *, last_commit_sha: str, last_etag: str, max_commits: int
     ) -> tuple[bool, str, str, list[dict[str, Any]]] | None:
-        """Return (not_modified, head_sha, etag, commits_oldest_first) or None on rate limit."""
+        """Probe the branch. Only a first sync samples the newest commits."""
         head_url = f"{self.api_base}/repos/{self.upstream_repo}/commits?sha={urllib.parse.quote(self.branch)}&per_page=1"
         status, headers, raw = self._request(head_url, headers=self._gh_headers(last_etag), timeout=25, retries=2)
         if status == 304:
@@ -438,49 +479,35 @@ class PublicGitAndApiSource(SourceAdapter):
         if last_commit_sha and head_sha == last_commit_sha.lower():
             return True, head_sha, new_etag, []
 
-        commits: list[dict[str, Any]] = []
         if last_commit_sha:
-            cmp_url = (
-                f"{self.api_base}/repos/{self.upstream_repo}/compare/"
-                f"{urllib.parse.quote(last_commit_sha)}...{urllib.parse.quote(head_sha)}"
-            )
-            c_status, _, c_raw = self._request(cmp_url, headers=self._gh_headers(), timeout=30, retries=2)
-            if c_status == 200 and c_raw:
-                cmp_data = json.loads(c_raw.decode("utf-8"))
-                if cmp_data.get("status") in ("ahead", "identical") and isinstance(cmp_data.get("commits"), list):
-                    raw_commits = cmp_data["commits"]
-                    if len(raw_commits) <= max_commits:
-                        for item in raw_commits:
-                            commits.append(self._normalize_api_commit(item))
-                        return False, head_sha, new_etag, commits
+            return False, head_sha, new_etag, []
 
-        # Fallback or initial seed: paginate commits list newest-first, stop at last_commit_sha or max_commits.
+        # Pin the seed so new pushes cannot shift the page boundaries.
         per_page = min(100, max_commits)
         page = 1
         collected: list[dict[str, Any]] = []
         while len(collected) < max_commits:
             list_url = (
                 f"{self.api_base}/repos/{self.upstream_repo}/commits"
-                f"?sha={urllib.parse.quote(self.branch)}&per_page={per_page}&page={page}"
+                f"?sha={head_sha}&per_page={per_page}&page={page}"
             )
             l_status, _, l_raw = self._request(list_url, headers=self._gh_headers(), timeout=30, retries=2)
             if l_status != 200 or not l_raw:
-                break
+                raise SourceError(f"cannot seed archive: HTTP {l_status}")
             chunk = json.loads(l_raw.decode("utf-8"))
-            if not isinstance(chunk, list) or not chunk:
+            if not isinstance(chunk, list) or (not chunk and not collected):
+                raise SourceError("empty or malformed archive seed")
+            if not chunk:
                 break
-            reached_base = False
             for item in chunk:
-                sha = str(item.get("sha") or "").lower()
-                if last_commit_sha and sha == last_commit_sha.lower():
-                    reached_base = True
-                    break
                 collected.append(self._normalize_api_commit(item))
                 if len(collected) >= max_commits:
                     break
-            if reached_base or len(chunk) < per_page:
+            if len(chunk) < per_page:
                 break
             page += 1
+        if collected[0]["sha"] != head_sha:
+            raise SourceError("archive seed did not start at the pinned head")
         collected.reverse()  # oldest-first
         return False, head_sha, new_etag, collected
 
@@ -516,14 +543,12 @@ class PublicGitAndApiSource(SourceAdapter):
         if last_commit_sha and head_sha == last_commit_sha.lower():
             return True, head_sha, new_etag, []
 
-        selected: list[dict[str, str]] = []
-        for entry in entries:
-            if last_commit_sha and entry["sha"] == last_commit_sha.lower():
-                break
-            selected.append(entry)
-            if len(selected) >= max_commits:
-                break
-        selected.reverse()  # oldest-first
+        if last_commit_sha:
+            # Seeing the base in a time-sorted feed is insufficient: a merge
+            # can introduce an older side commit *after* that base in the feed.
+            raise SourceError("Atom feed cannot establish the full gap; retry when REST is available")
+        selected = entries[:max_commits]
+        selected.reverse()
 
         detailed: list[dict[str, Any]] = []
         for entry in selected:
@@ -534,8 +559,8 @@ class PublicGitAndApiSource(SourceAdapter):
                 continue
             patch_url = f"{self.github_web_base}/{self.upstream_repo}/commit/{entry['sha']}.patch"
             p_status, _, p_raw = self._request(patch_url, timeout=25, retries=2)
-            if p_status == 200 and p_raw:
-                parsed = parse_patch_commit(p_raw.decode("utf-8", "replace"))
+            parsed = parse_patch_commit(p_raw.decode("utf-8", "replace")) if p_status == 200 and p_raw else None
+            if parsed and parse_commit_metadata(parsed["message"]):
                 detailed.append(
                     {
                         "sha": entry["sha"],
@@ -545,7 +570,7 @@ class PublicGitAndApiSource(SourceAdapter):
                         "lean_files": parsed["lean_files"],
                     }
                 )
-            else:
+            elif parse_commit_metadata(entry["title"]):
                 detailed.append(
                     {
                         "sha": entry["sha"],
@@ -555,9 +580,26 @@ class PublicGitAndApiSource(SourceAdapter):
                         "lean_files": {},
                     }
                 )
+            else:
+                raise SourceError("incomplete archive patch and no usable subject")
             if self.request_delay_s:
                 time.sleep(self.request_delay_s)
         return False, head_sha, new_etag, detailed
+
+    def _retry_commit(self, sha: str) -> dict[str, Any] | None:
+        """Only public commit IDs are persisted for unresolved task metadata."""
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise SourceError("invalid archive retry SHA")
+        url = f"{self.api_base}/repos/{self.upstream_repo}/commits?sha={sha}&per_page=1"
+        try:
+            status, _, raw = self._request(url, headers=self._gh_headers(), timeout=25, retries=2)
+            rows = json.loads(raw) if status == 200 and raw else []
+        except (SourceError, ValueError):
+            return None
+        if not isinstance(rows, list) or not rows or rows[0].get("sha") != sha:
+            return None
+        item = self._normalize_api_commit(rows[0])
+        return item if parse_commit_metadata(item["message"]) else None
 
     def fetch_batch(
         self,
@@ -565,20 +607,52 @@ class PublicGitAndApiSource(SourceAdapter):
         last_commit_sha: str = "",
         last_etag: str = "",
         max_commits: int = 50,
+        pending_compare: dict[str, Any] | None = None,
+        retry_shas: list[str] | None = None,
     ) -> SyncBatch:
+        if max_commits < 1:
+            raise SourceError("max_commits must be positive")
         warnings: list[str] = []
-        api_res = self._list_commits_via_api(
-            last_commit_sha=last_commit_sha, last_etag=last_etag, max_commits=max_commits
-        )
+        checkpoint = None
+        if pending_compare:
+            # Complete the original range even if the branch has advanced or
+            # the next workflow uses a different --max-commits value.
+            api_res = (False, pending_compare["target"], "", [])
+        else:
+            api_res = self._list_commits_via_api(
+                last_commit_sha=last_commit_sha, last_etag=last_etag, max_commits=max_commits
+            )
         if api_res is not None:
             not_modified, head_sha, head_etag, raw_commits = api_res
+            if not not_modified and last_commit_sha:
+                base = pending_compare["base"] if pending_compare else last_commit_sha
+                offset = pending_compare["offset"] if pending_compare else 0
+                raw_commits, total = self._compare_page_range(base, head_sha, offset, max_commits)
+                offset += len(raw_commits)
+                if offset < total:
+                    checkpoint = {"base": base, "target": head_sha, "offset": offset}
+                    head_sha, head_etag = raw_commits[-1]["sha"], ""
+                    warnings.append(f"archive catch-up: {offset}/{total} commits inspected")
         else:
             warnings.append("GitHub REST API unavailable or rate-limited; fell back to public Atom + patch feed")
             not_modified, head_sha, head_etag, raw_commits = self._list_commits_via_atom(
                 last_commit_sha=last_commit_sha, last_etag=last_etag, max_commits=max_commits
             )
 
-        if not_modified:
+        # Retry a bounded number of unresolved commits even on a 304. Rotate
+        # failures to the back so a permanent miss cannot block new arrivals.
+        pending = list(dict.fromkeys(retry_shas or []))
+        retries, pending = pending[:3], pending[3:]
+        recovered = []
+        for sha in retries:
+            item = self._retry_commit(sha)
+            if item is None:
+                pending.append(sha)
+                warnings.append(f"archive commit {sha} still unavailable")
+            else:
+                recovered.append(item)
+
+        if not_modified and not retries:
             return SyncBatch(
                 not_modified=True,
                 head_commit=head_sha or last_commit_sha,
@@ -596,7 +670,7 @@ class PublicGitAndApiSource(SourceAdapter):
             vi_sha = overview["verified_imports_sha256"]
 
         candidates: list[RawArchiveCandidate] = []
-        for item in raw_commits:
+        for item in recovered + raw_commits:
             meta = parse_commit_metadata(item.get("message", ""))
             if meta is None:
                 continue
@@ -604,20 +678,24 @@ class PublicGitAndApiSource(SourceAdapter):
             module = meta["module"]
             commit_sha = item["sha"]
 
-            task = self.fetch_task_detail(task_id)
+            try:
+                task = self.fetch_task_detail(task_id)
+            except SourceError:
+                task = None
             if self.request_delay_s:
                 time.sleep(self.request_delay_s)
 
-            if task is None:
-                warnings.append(f"public task API returned no record for {task_id}; skipped")
+            visibility = str((task or {}).get("visibility") or "").strip().lower()
+            if visibility and visibility != "public":
+                continue
+            status_val = str((task or {}).get("status") or "").strip().lower()
+            if not task or not visibility or not status_val or task.get("id", task_id) != task_id:
+                pending.append(commit_sha)
+                warnings.append(f"incomplete task detail for commit {commit_sha}; queued for retry")
                 continue
 
             # Strict public-only + terminal-state invariant.
-            visibility = str(task.get("visibility") or "public").strip().lower()
-            if visibility != "public":
-                continue
-            status_val = str(task.get("status") or "").strip().lower()
-            if status_val == "refuted" or meta["verb"] == "refute" or "refut" in meta["kind"].lower():
+            if status_val == "refuted":
                 event_type = "task.refuted"
             elif status_val == "proved":
                 event_type = "task.proved"
@@ -693,6 +771,8 @@ class PublicGitAndApiSource(SourceAdapter):
             verified_imports_sha256=vi_sha,
             verified_imports_cdn_url=vi_cdn,
             warnings=warnings,
+            pending_compare=checkpoint,
+            retry_shas=list(dict.fromkeys(pending)),
         )
 
 

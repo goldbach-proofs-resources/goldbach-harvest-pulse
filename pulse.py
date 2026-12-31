@@ -62,21 +62,40 @@ def cmd_sync(args: argparse.Namespace) -> int:
 
     last_sha = "" if args.ignore_state else str(state.get("last_commit_sha") or "")
     last_etag = "" if args.ignore_state else str(state.get("head_etag") or "")
+    resume = {}
+    if args.source_mode != "sqlite":
+        resume["retry_shas"] = state.get("retry_shas", [])
+        if not args.ignore_state:
+            resume["pending_compare"] = state.get("pending_compare")
     batch = source.fetch_batch(
         last_commit_sha=last_sha,
         last_etag=last_etag,
         max_commits=args.max_commits,
+        **resume,
     )
 
     if batch.not_modified:
+        # A local process can stop between the atomic state and feed writes.
+        # Repair the export even when the upstream HEAD returns 304.
+        try:
+            feed = json.loads((ledger.events_dir / "latest.json").read_text(encoding="utf-8"))
+        except (FileNotFoundError, ValueError):
+            feed = None
+        repair = bool(state.get("last_commit_sha")) and (
+            not isinstance(feed, dict) or feed.get("latest_seq") != state["latest_seq"]
+            or feed.get("upstream_commit") != state["last_commit_sha"]
+        )
+        if repair:
+            write_latest_feed(ledger, upstream_repo=args.upstream_repo, window_size=args.window_size)
         out = {
             "not_modified": True,
+            "feed_repaired": repair,
             "added": 0,
             "latest_seq": int(state.get("latest_seq") or 0),
             "head_commit": batch.head_commit,
             "warnings": batch.warnings,
         }
-        _write_github_output({"changed": "false", "added": 0, "latest_seq": out["latest_seq"]})
+        _write_github_output({"changed": "true" if repair else "false", "added": 0, "latest_seq": out["latest_seq"]})
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0
 
@@ -95,9 +114,16 @@ def cmd_sync(args: argparse.Namespace) -> int:
         "latest_feed": str(latest_path),
         "warnings": batch.warnings,
     }
+    # The workflow commits data/ only when changed is true. Persist progress
+    # even if this slice contains only merges, filtered tasks or duplicates.
+    progressed = (
+        new_state["last_commit_sha"] != state["last_commit_sha"]
+        or new_state.get("pending_compare") != state.get("pending_compare")
+        or new_state.get("retry_shas", []) != state.get("retry_shas", [])
+    )
     _write_github_output(
         {
-            "changed": "true" if added else "false",
+            "changed": "true" if added or progressed else "false",
             "added": len(added),
             "latest_seq": new_state["latest_seq"],
             "head_commit": new_state["last_commit_sha"],
