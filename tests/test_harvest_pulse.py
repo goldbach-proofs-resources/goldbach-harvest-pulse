@@ -91,6 +91,19 @@ SAMPLE_ATOM = b"""\
 """
 
 
+def ingest_times(ledger: EventLedger, times: list[str]) -> None:
+    candidates = [
+        RawArchiveCandidate(
+            task_id=f"L-test-{i}", event_type="task.proved", occurred_at=stamp,
+            desk="test", route_id="r", module="Conjectures.Test",
+            entry_file="lean/Conjectures/Test.lean", entry_sha256="a" * 64,
+            statement_sha256="b" * 64, commit_sha=f"{i:040x}", source="",
+        )
+        for i, stamp in enumerate(times, start=1)
+    ]
+    ledger.ingest_batch(SyncBatch(False, candidates[-1].commit_sha, "", candidates, {}, "", ""))
+
+
 class HarvestPulseTests(unittest.TestCase):
     def test_parse_commit_metadata_and_patch(self) -> None:
         parsed = parse_patch_commit(SAMPLE_PATCH)
@@ -343,6 +356,73 @@ class HarvestPulseTests(unittest.TestCase):
                 source_prefixes=("Visio-Vanitas/buchstab-switching",),
             )
             self.assertEqual(after_caught_up["matched_count"], 0)
+
+    def test_snapshot_dates_follow_ledger_timezone_for_selected_events(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = EventLedger(Path(tmp) / "data", timezone="Asia/Tokyo")
+            times = ["2026-12-01T00:00:00Z", "2026-12-30T15:00:00Z", "2026-12-31T15:00:00Z"]
+            ingest_times(ledger, times)
+            digest = generate_digest_outputs(
+                ledger,
+                output_dir=Path(tmp) / "reports",
+                template_path=ROOT / "web" / "report.template.html",
+                period="snapshot",
+                window_events=2,
+                date_str="2027-01-02",
+            )["digest"]
+            report = digest["report"]
+            self.assertEqual([event["seq"] for event in digest["events"]], [3, 2])
+            self.assertEqual(report["timezone"], "Asia/Tokyo")
+            self.assertEqual((report["date_start"], report["date_end"]), ("2026-12-31", "2027-01-01"))
+
+    def test_daily_and_weekly_use_report_timezone_across_shards(self) -> None:
+        for period, timezone, start, times in [
+            ("daily", "Asia/Tokyo", "2027-01-01", [
+                "2026-12-31T14:59:59Z", "2026-12-31T15:00:00Z",
+                "2027-01-01T14:59:59Z", "2027-01-01T15:00:00Z",
+            ]),
+            ("weekly", "America/Los_Angeles", "2026-12-26", [
+                "2026-12-26T07:59:59Z", "2026-12-26T08:00:00Z",
+                "2027-01-02T07:59:59Z", "2027-01-02T08:00:00Z",
+            ]),
+        ]:
+            with self.subTest(period=period), tempfile.TemporaryDirectory() as tmp:
+                data = Path(tmp) / "data"
+                # The first and last events fall just outside the local window.
+                ingest_times(EventLedger(data), times)
+                digest = generate_digest_outputs(
+                    EventLedger(data, timezone=timezone),
+                    output_dir=Path(tmp) / "reports",
+                    template_path=ROOT / "web" / "report.template.html",
+                    period=period,
+                    date_str="2027-01-01",
+                )["digest"]
+                report = digest["report"]
+                self.assertEqual((report["date_start"], report["date_end"]), (start, "2027-01-01"))
+                self.assertEqual(report["timezone"], timezone)
+                self.assertEqual([event["seq"] for event in digest["events"]], [3, 2])
+
+    def test_dates_can_differ_by_two_days_between_sync_and_report(self) -> None:
+        east, west = "Pacific/Kiritimati", "Etc/GMT+12"  # UTC+14 and UTC-12
+        for sync_zone, report_zone, day in [(east, west, "2026-12-30"), (west, east, "2027-01-01")]:
+            with self.subTest(sync_zone=sync_zone), tempfile.TemporaryDirectory() as tmp:
+                data = Path(tmp) / "data"
+                ingest_times(EventLedger(data, timezone=sync_zone), ["2026-12-31T10:00:00Z"])
+                ledger = EventLedger(data, timezone=report_zone)
+                self.assertEqual([e["seq"] for e in ledger.load_events_for_dates([day, day])], [1])
+                self.assertEqual(ledger.load_events_for_dates(["2026-12-31"]), [])
+
+    def test_sparse_dates_are_bounded_and_keep_sequence_order(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = EventLedger(Path(tmp) / "data", timezone="UTC")
+            ingest_times(ledger, ["9999-12-31T23:59:59Z", "0001-01-01T00:00:00Z", "0001-01-02T12:00:00Z"])
+            # Querying sparse dates must not read shards outside their two-day margins.
+            (ledger.events_dir / "0001-01-04.json").write_text("not JSON", encoding="utf-8")
+            dates = ["0001-01-01", "9999-12-31"]
+            for zone, expected in [("UTC", [1, 2]), ("Etc/GMT+12", [1]), ("Etc/GMT-12", [2])]:
+                with self.subTest(zone=zone):
+                    events = EventLedger(ledger.data_dir, timezone=zone).load_events_for_dates(dates)
+                    self.assertEqual([e["seq"] for e in events], expected)
 
     def test_readonly_sqlite_adapter(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

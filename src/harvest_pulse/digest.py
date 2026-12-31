@@ -12,7 +12,7 @@ from urllib.parse import quote, urlparse
 from zoneinfo import ZoneInfo
 
 from . import SCHEMA_VERSION, __version__
-from .ledger import DEFAULT_TIMEZONE, EventLedger, atomic_write_json, atomic_write_text
+from .ledger import DEFAULT_TIMEZONE, EventLedger, atomic_write_json, atomic_write_text, iso_to_local_date
 from .sources import DEFAULT_SITE_BASE, DEFAULT_UPSTREAM_REPO
 
 
@@ -374,7 +374,7 @@ def generate_digest_outputs(
         all_ev = ledger.load_all_events()
         selected = all_ev[-window_events:] if window_events > 0 else all_ev[-50:]
         if selected:
-            dates = sorted({e["occurred_at"][:10] for e in selected})
+            dates = sorted({iso_to_local_date(e["occurred_at"], ledger.timezone) for e in selected})
             date_range = (dates[0], dates[-1])
         else:
             date_range = (target_date, target_date)

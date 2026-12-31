@@ -93,15 +93,35 @@ class EventLedger:
         return events
 
     def load_events_for_dates(self, dates: list[str]) -> list[dict[str, Any]]:
+        """Select by report-local date, even when sync used a different timezone."""
+        # Each UTC offset is strictly under 24 hours in magnitude. A sync shard
+        # can therefore be up to two calendar days from the report date.
+        requested = set(dates)
+        shard_ordinals: set[int] = set()
+        for day in requested:
+            ordinal = _dt.date.fromisoformat(day).toordinal()
+            first = max(1, ordinal - 2)
+            last = min(_dt.date.max.toordinal(), ordinal + 2)
+            shard_ordinals.update(range(first, last + 1))
+
         events: list[dict[str, Any]] = []
-        for day in sorted(set(dates)):
+        for ordinal in sorted(shard_ordinals):
+            day = _dt.date.fromordinal(ordinal).isoformat()
             shard = self.events_dir / f"{day}.json"
             if not shard.is_file():
                 continue
             payload = json.loads(shard.read_text(encoding="utf-8"))
             items = payload.get("events") if isinstance(payload, dict) else []
-            if isinstance(items, list):
-                events.extend(items)
+            if not isinstance(items, list):
+                continue
+            for event in items:
+                try:
+                    local_day = iso_to_local_date(event["occurred_at"], self.timezone)
+                except OverflowError:
+                    # A local year outside 1..9999 cannot match a requested date.
+                    continue
+                if local_day in requested:
+                    events.append(event)
         events.sort(key=lambda e: int(e["seq"]))
         return events
 
