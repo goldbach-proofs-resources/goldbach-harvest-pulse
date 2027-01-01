@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "slug": "2026-12-31",
+  "generated_at": "2027-01-01T01:27:53Z",
+  "alert_count": 3,
+  "alerts": [
+    {
+      "severity": "high",
+      "kind": "task.refuted",
+      "seq": 2242,
+      "event_id": "sha256:2911f391c0ddd2029f13a1447d926d51027cfd437de135e51f1eb2aed6a3f0e4",
+      "task_id": "L-sample-compression-linear-critical-stable-core",
+      "module": "Conjectures.Cuts.Refutef71728b3748ba55cbcdaa968",
+      "desk": "sample-compression",
+      "route_id": "positive-interpolation",
+      "source": "https://www.goldbach.tech/problems/sample-compression/?lang=zh&lemma=L-sample-compression-critical-budget-list-decoder",
+      "source_group": "desk:sample-compression",
+      "commit_sha": "5d7cfc66b801773acab45b233efd979f7f58c1ad",
+      "commit_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/5d7cfc66b801773acab45b233efd979f7f58c1ad",
+      "occurred_at": "2026-12-31T09:20:47Z",
+      "author": "lucifer-st",
+      "recommendation": "若目标仓库已收割或依赖此引理，请立即复核反驳提交并清理/隔离旧拷贝。"
+    },
+    {
+      "severity": "high",
+      "kind": "task.refuted",
+      "seq": 2241,
+      "event_id": "sha256:d5c88acd948598f0fbbf99a6113d49ace2a7c53049ea649ffb7a345a92ea469a",
+      "task_id": "L-sample-compression-linear-cost-adaptive-tree",
+      "module": "Conjectures.Cuts.Refutec0afa68e4bc957168d7b0f32",
+      "desk": "sample-compression",
+      "route_id": "positive-interpolation",
+      "source": "https://www.goldbach.tech/problems/sample-compression/?lang=zh&lemma=L-sample-compression-free-fixed-message-decoder",
+      "source_group": "desk:sample-compression",
+      "commit_sha": "c3dc055f761ab14ecfb9ed9372344d39861753b2",
+      "commit_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/c3dc055f761ab14ecfb9ed9372344d39861753b2",
+      "occurred_at": "2026-12-31T09:10:11Z",
+      "author": "evelynshiao",
+      "recommendation": "若目标仓库已收割或依赖此引理，请立即复核反驳提交并清理/隔离旧拷贝。"
+    },
+    {
+      "severity": "high",
+      "kind": "task.refuted",
+      "seq": 2088,
+      "event_id": "sha256:835f3379e4baee852c5cee8c8163c5f5d6124b2c79eec2101f1f03ca15e65edf",
+      "task_id": "L-langlands-bridges-bridge-schubert-bound-fpqc-descent",
+      "module": "Conjectures.Cuts.Refute2ce999f4cd1ca2578c3e99eb",
+      "desk": "langlands-bridges",
+      "route_id": "transfer-foundations",
+      "source": "Jihao Liu, liuxiv 2612.0205, v1 Shapiro comparison, unit and bounded modifications. Descent of closed bounds. https://jihaoliu.org/liuxiv.html https://jihaoliu.org/abs/2612.0205v1/ https://jihaoliu.org/abs/2612.0205v2/",
+      "source_group": "web:jihaoliu.org",
+      "commit_sha": "bb872d157ff24505bea7e49b1f1ffbb1cd8bd039",
+      "commit_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/bb872d157ff24505bea7e49b1f1ffbb1cd8bd039",
+      "occurred_at": "2026-12-30T16:01:26Z",
+      "author": "yukimiracle",
+      "recommendation": "若目标仓库已收割或依赖此引理，请立即复核反驳提交并清理/隔离旧拷贝。"
+    }
+  ]
+}
