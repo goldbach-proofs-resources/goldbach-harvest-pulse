@@ -1,34 +1,36 @@
 {
   "schema_version": 1,
-  "last_commit_sha": "b7ede63ad285f542b50ed6de448deaff09ac1998",
-  "head_etag": "W/\"2b2116dbd4335bc8b606cd1cc117f9e632e047f6ed83470337ff4335e0c07173\"",
-  "latest_seq": 2403,
-  "total_events": 2403,
-  "verified_imports_sha256": "65575f68fb0789a81280d2f0d98b7042c3b97aa2278afadb2e90d0048d881288",
-  "verified_imports_cdn_url": "https://static.goldbach.tech/assets/site/prod/verified-imports/v1/65575f68fb0789a81280d2f0d98b7042c3b97aa2278afadb2e90d0048d881288.json",
-  "last_sync_at": "2027-01-01T12:48:51Z",
+  "last_commit_sha": "9b35ea03893e3393097978026782eb3a49dfaec3",
+  "head_etag": "W/\"6d33c3250cf17c8626cfb6fefdc0a08b7694cbcfd7f43337bb8a06574ab8390b\"",
+  "latest_seq": 2434,
+  "total_events": 2434,
+  "verified_imports_sha256": "d40bfc3ee26b3b4195b79fafd97e5031e8b02aa817f7fea596d7ecd3126518e7",
+  "verified_imports_cdn_url": "https://static.goldbach.tech/assets/site/prod/verified-imports/v1/d40bfc3ee26b3b4195b79fafd97e5031e8b02aa817f7fea596d7ecd3126518e7.json",
+  "last_sync_at": "2027-01-01T20:40:36Z",
   "overview": {
     "policy_version": "v3.2",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "ci_dispatch_mode": "v4",
     "ci_v4_configured": true,
-    "verified_imports_sha256": "028869c4b79ed4818ef6a3cb6faefd2563083ce483bc443d530714241d4b9cb5",
+    "verified_imports_sha256": "cb3fe6122356fe6c142595fe2b43881b3aff94a0e88704781cc4721af1207be6",
     "tasks": {
-      "closed": 1314,
-      "refuted": 859,
-      "open": 4323,
-      "proved": 32714
+      "closed": 1315,
+      "refuted": 860,
+      "open": 4459,
+      "proved": 32755
     },
     "submissions": {
       "superseded": 24273,
       "error": 133,
-      "rejected": 9146,
+      "rejected": 9159,
       "cancelled": 190,
-      "accepted": 29353
+      "accepted": 29395,
+      "running": 1
     },
     "jobs": {
       "failed": 217,
-      "completed": 79901,
+      "running": 1,
+      "completed": 79997,
       "cancelled": 1339
     },
     "ci_queue": {
@@ -37,11 +39,11 @@
       "v4_ready": 0,
       "v4_retry": 0,
       "v4_dispatched": 0,
-      "v4_running": 0
+      "v4_running": 1
     },
     "ci_v3_inflight": 0,
-    "ci_v4_inflight": 0,
-    "verified_imports_count": 151858,
+    "ci_v4_inflight": 1,
+    "verified_imports_count": 152282,
     "workers_online": 0,
     "workers_total": 1
   }
